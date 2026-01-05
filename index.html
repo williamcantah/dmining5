@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>Data Literacy and Mining</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="William Godfred Cantah (Ph.D)" />
+    <meta name="date" content="2025-12-28" />
+    <script src="libs/header-attrs-2.30/header-attrs.js"></script>
+    <link href="libs/remark-css-0.0.1/default.css" rel="stylesheet" />
+    <link href="libs/panelset-0.3.0/panelset.css" rel="stylesheet" />
+    <script src="libs/panelset-0.3.0/panelset.js"></script>
+    <link rel="stylesheet" href="css/style2_ucc_embedded.css" type="text/css" />
+    <link rel="stylesheet" href="css/rutgers-fonts.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+
+
+
+
+
+
+
+class: title-slide, middle
+background-image: url(fig/pg.png)
+background-position:center
+background-size: contain
+
+# **Data Literacy and Mining**
+### Lecture Notes 2025
+### 
+
+.directorate[
+William Godfred Cantah (Ph.D) &lt;br&gt;
+Department of Data Science and Economic Policy &lt;br&gt;
+School of Economics, UCC
+]
+
+
+---
+layout: true
+background-image: url(fig/pg.png)
+background-size: contain
+background-position: center
+
+
+---
+layout: true
+background-image: url(fig/pg.png)
+background-size: contain
+background-position: center
+---
+
+---
+class: inverse center middle
+
+# &lt;p style="font-size:60px; font-weight:bold"&gt;Supervised Learning: Classification II (KNN, Naïve Bayes)
+
+
+---
+# K-Nearest Neighbours
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+.pull-left[
+
+- K-nearest neighbors (KNN) is a simple, non-parametric supervised learning algorithm used for both classification and regression tasks.
+
+
+- It works by finding the 'k' data points in the training set that are closest to a new, unclassified data point and then assigning the new point to the majority class among those neighbors (for classification) or the average value (for regression).
+
+- The core idea is that similar items are found near each other in a feature space
+
+]
+
+--
+
+.pull-right[
+.center[&lt;img src="img/knn1.png" width="100%"/&gt;]
+]
+
+---
+# K-Nearest Neighbours
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- KNN is a powerfull classification algorithm used in parttern recognition. 
+
+&lt;br&gt;
+--
+
+- KNN stores all available cases and classifies new cases based on a similarity measure (.my-coral[e.g., distance function])
+
+&lt;br&gt;
+--
+
+- KNN is one of the top data mining algorithms used today 
+
+&lt;br&gt;
+--
+
+- A non-parametric lazy learning algorithm which is just based on an instance. 
+
+---
+# KNN Intuition
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Store all labelled training observations in feature space; no explicit parametric training step.
+
+--
+
+
+- To classify a new person, find k most similar households based on chosen features.
+
+--
+
+- Predict the majority NHIS membership or poverty status among those neighbours.
+
+
+--
+
+- Local patterns in Ghanaian data drive predictions, making KNN very data driven.
+
+--
+
+- Basically it classified observations by majority votes for its neighbour classes.
+
+--
+
+- The object is assigned to the most common class amongst its K nearest neighbours which mainly measured by a distance function
+
+---
+# KNN Classification Rule and Distance
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+.pull-left[
+
+- Define a distance `\(d(x, x_i)\)` measuring similarity between new case `\(x\)` and training case `\(x_i\)`.
+
+- Common Euclidean distance: `\(d(x, x_i)=\sqrt{\sum_{i=1}^{k} (x_i - x_{ij})^2}\)`
+
+- For classification, choose the most frequent class label among the k closest neighbours.
+
+- Optionally use distance weighted voting, giving nearer neighbours higher influence.
+
+
+]
+
+--
+
+.pull-right[
+.center[&lt;img src="img/knn2.png" width="100%"/&gt;]
+]
+
+---
+# Distance Metrics and Feature Types
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Euclidean distance works naturally for continuous, scaled numeric features such as age or expenditures.
+
+&lt;br&gt;
+--
+
+- Manhattan distance sums absolute differences; sometimes more robust to outliers in skewed data. `\(d(x, x_i)=\sum_{i=1}^{k} \lvert x_i - x_{ij} \rvert\)`
+
+&lt;br&gt;
+--
+
+- For categorical features, use Hamming distance or encode categories into numeric indicator variables.
+
+&lt;br&gt;
+--
+
+- Choice of metric can substantially change neighbour sets and model performance.
+
+---
+# Feature Scaling for KNN
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Unscaled features let variables with large numeric ranges dominate distance calculations.
+
+&lt;br&gt;
+--
+
+- Standardisation uses z-scores: `\(z_j = (x_j − mean_j) / sd_j\)` before computing distances.
+
+&lt;br&gt;
+--
+
+- Min–max scaling rescales each feature to lie between `\(0\)` and `\(1\)`.
+
+&lt;br&gt;
+--
+
+- Always apply identical scaling to training and test sets to preserve comparability.
+
+---
+# Choosing the Number of Neighbours k
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Small `\(k\)` yields flexible decision boundaries but can overfit local noise in Ghanaian survey data.
+
+&lt;br&gt;
+--
+
+- Large `\(k\)` gives smoother boundaries but may ignore important local structure or minority groups.
+
+&lt;br&gt;
+--
+
+- Use cross-validation on training data to select `\(k\)` minimising misclassification or optimising F1.
+
+&lt;br&gt;
+--
+
+- Odd `\(k\)` values help avoid ties when there are two classes.
+
+---
+# Strengths and Limitations of KNN
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Conceptually simple, nonparametric and adapts naturally to complex, nonlinear class boundaries.
+
+&lt;br&gt;
+--
+
+- Handles multi-class problems easily when k-neighbour voting extends across many labels.
+
+&lt;br&gt;
+--
+
+- Computationally expensive on large datasets because distances must be computed for each prediction.
+
+&lt;br&gt;
+--
+
+- Sensitive to irrelevant features and scaling; careful feature selection and preprocessing are essential.
+
+
+---
+class: inverse center middle
+
+# &lt;p style="font-size:60px; font-weight:bold"&gt;Naïve Bayes Classifier
+
+
+---
+# Joint &amp; Conditional Probability
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- The joint probability is the probability of two (or more) simultaneous events, often described in terms of events A and B from two dependent random variables, e.g. `\(X\)` and `\(Y\)`.
+
+--
+
+-  The joint probability is often summarized as just the outcomes, e.g. `\(A\)` and `\(B\)`.
+
+  - Joint Probability: Probability of two (or more) simultaneous events, e.g. `\(P(A \ and \ B) or P(A,B)\)`.
+--
+
+- The conditional probability is the probability of one event given the occurrence of another event, often described in terms of events `\(A\)` and `\(B\)` from two dependent random variables e.g. `\(X\)` and `\(Y\)`.
+
+  - Conditional Probability: Probability of one (or more) event given the occurrence of another event, e.g. `\(P(A \ given \ B) or P(A | B)\)`.
+
+
+
+---
+# Bayes Theorem
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Bayes Theorem: Principled way of calculating a conditional probability without the joint probability. 
+
+--
+
+- It is often the case that we do not have access to the denominator directly, e.g. `\(P(B)\)`.
+
+--
+
+- We can calculate it an alternative way; for example:
+
+`$$P(B) = P(B|A) \times P(A) + P(B|not A) \times  P(not A)$$`
+--
+
+- This gives a formulation of Bayes Theorem that we can use that uses the alternate calculation of `\(P(B)\)`, described below:
+
+`$$P(A|B) = P(B|A) \times P(A) / P(B|A) \times P(A) + P(B|not A)\times P(not A)$$`
+
+---
+# Bayes Theorem
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- The result `\(P(A|B)\)` is referred to as the posterior probability and `\(P(A)\)` is referred to as the prior probability.
+
+&lt;br&gt;
+--
+
+- Sometimes `\(P(B|A)\)` is referred to as the likelihood and `\(P(B)\)` is referred to as the evidence.
+
+&lt;br&gt;
+--
+
+- This allows Bayes Theorem to be restated as:
+  
+  - Posterior = Likelihood * Prior / Evidence
+
+
+---
+# Naïve Bayes Classifier
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Model each class using a simple probability distribution over features, then apply Bayes’ theorem.
+
+--
+
+
+- Naive Bayes classifiers are a collection of classification algorithms based on Bayes’ Theorem.
+
+--
+
+- It is not a single algorithm but a family of algorithms where all of them share a common principle, i.e. every pair of features being classified is independent of each other.
+
+--
+
+- It assume features are conditionally independent given the class label, simplifying joint probability calculations.
+
+--
+
+- For a new case, compute class posterior probabilities and choose the highest value.
+
+--
+
+- Often performs surprisingly well, especially on high dimensional text data.
+
+---
+# Naïve Bayes Classification Formula
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Bayes’ theorem: `\(P(y | x) ∝ P(y) P(x | y)\)`, where `\(P(y)\)` is prior class probability.
+
+&lt;br&gt;
+--
+
+- Naïve assumption:  `\(P(x | y) = Π_j P(x_j | y)\)`, treating features as conditionally independent.
+
+&lt;br&gt;
+--
+
+- Posterior:  `\(P(y | x) ∝ P(y) Π_j P(x_j | y);\)` choose class with largest posterior probability.
+
+&lt;br&gt;
+--
+
+- Estimate  `\(P(y)\)` and feature likelihoods  `\(P(x_j | y)\)` from training data frequencies or parametric models.
+
+---
+# Naïve Bayes for Different Feature Types
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- For categorical predictors, estimate `\(P(x_j = v | y)\)` using relative frequencies with Laplace smoothing.
+
+&lt;br&gt;
+--
+
+- For continuous predictors, use Gaussian likelihood: `\(P(x_j \mid y) \sim \mathcal{N}(\mu_{jy}, \sigma_{jy}^2)\)`.
+
+&lt;br&gt;
+--
+
+- Text features often represented as word counts or term frequencies in a bag-of-words model.
+
+&lt;br&gt;
+--
+
+- Choice of likelihood family should reflect empirical feature distributions in the dataset.
+
+
+???
+- Laplace smoothing pretends you have seen each possible category once more than you actually did.
+
+- “Laplace smoothing” (also called add-one smoothing) is a simple trick to avoid getting zero probabilities when you estimate probabilities from data.
+
+
+.center[&lt;img src="img/expla.png" width="100%"/&gt;]
+
+---
+# Independence Assumption: Implications
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- In reality, socio-economic variables in Ghana are often correlated, violating strict feature independence.
+
+&lt;br&gt;
+--
+
+- Despite violations, Naïve Bayes can still classify well because decision boundaries depend on relative probabilities.
+
+&lt;br&gt;
+--
+
+- Interpret probability values cautiously; focus on predictive performance rather than exact probabilities.
+
+&lt;br&gt;
+--
+
+- Consider feature selection or grouping highly correlated variables to mitigate extreme dependence issues.
+
+
+---
+# Naïve Bayes Applications and Ghana Context
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Classify households into poverty groups using categorical assets, region and education features.
+
+&lt;br&gt;
+--
+
+- Detect likely NHIS non-enrolment using demographic and socioeconomic predictors from survey data.
+
+&lt;br&gt;
+--
+
+- Text examples include categorising policy documents or news articles by sector or topic.
+
+&lt;br&gt;
+--
+
+- Naïve Bayes scales easily to high dimensional settings, such as word based representations.
+
+---
+
+class: inverse center middle
+
+# &lt;p style="font-size:60px; font-weight:bold"&gt;Logistic Regression
+
+
+---
+# Logistic Regression
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Logistic regression is a type of statistical model that is used to predict the probability of a certain event happening. 
+
+--
+
+- It works by taking input variables and transforming them into a probability value between `\(0\)` and `\(1\)`, where `\(0\)` represents a low probability and `\(1\)` represents a high probability. 
+
+--
+
+- For instance, imagine you want to predict whether someone will enrol on the NHIS scheme based on their income and age. 
+
+--
+
+- Logistic regression would take these input variables and use them to compute the probability of the person buying the product. 
+
+--
+
+- It's called .my-coral["logistic"] because the transformation of the input variables is done using a mathematical function called the logistic function, which creates an S-Shaped curve.
+
+---
+# Logistic Regression: Conceptual Bridge
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+.pull-left[
+
+- Models probability of a binary outcome as a smooth function of a linear predictor `\(\eta = \beta_0 + \beta^{\top} x\)`
+
+- Uses logistic function: `\(p(y = 1 \mid x) = \frac{1}{1 + \exp(-\eta)}\)`
+
+- Closer to classical econometrics, but interpreted as a classification model with probabilistic outputs.
+
+- Supports hypothesis testing, confidence intervals and marginal effect calculations.
+
+]
+
+.pull-right[
+.center[&lt;img src="img/lg1.png" width="100%"/&gt;]
+
+]
+
+---
+# Logit and Odds Interpretation
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+--
+
+- Odds of class one: `\(\mathrm{odds}(x) = \frac{p(x)}{1 - p(x)}\)`
+
+
+--
+
+- Logit links probabilities to linear predictor: 
+`$$\operatorname{logit}(p(x))= \log\!\left( \frac{p(x)}{1 - p(x)} \right)= \beta_0 + \beta^{\top} x$$`
+
+--
+
+- A one unit increase in `\(x_j\)` changes log-odds by `\(β_j\)`, holding other variables constant.
+
+--
+
+- Exponentiated coefficient `\(exp(β_j)\)` represents multiplicative change in odds.
+
+---
+# Estimating Logistic Regression via Likelihood
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+--
+
+- Log-likelihood for binary outcomes: 
+
+`$$\ell(\beta) = \sum_{i} \bigl[\, y_i \log p_i + (1 - y_i)\log(1 - p_i) \bigr].$$`
+
+--
+
+- No closed form solution; use numerical optimisation such as Newton–Raphson or iteratively reweighted least squares.
+
+--
+
+- Software maximises `\(\ell(\beta)\)` to obtain coefficient estimates and their standard errors.
+
+--
+
+- Check convergence diagnostics and multicollinearity among predictors.
+
+---
+# Extensions and Regularisation in Logistic Models
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Include interaction terms to capture combined effects, for example education by region on financial inclusion.
+
+&lt;br&gt;
+--
+
+- Multinomial logistic regression handles more than two unordered classes.
+
+&lt;br&gt;
+--
+
+- Penalised logistic models add L1 or L2 penalties to shrink coefficients and reduce overfitting.
+
+&lt;br&gt;
+--
+
+- Cross-validation helps choose penalty strength, balancing fit and complexity.
+
+
+---
+# Evaluation Beyond Accuracy: Confusion Matrix
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Accuracy alone can be misleading when one class is much more common than the other.
+
+&lt;br&gt;
+--
+
+- Confusion matrix summarises true positives, false positives, true negatives and false negatives.
+
+&lt;br&gt;
+--
+
+- Policy relevance often focuses on correctly identifying minority or vulnerable groups.
+
+--
+
+- Interpret misclassification costs in Ghanaian contexts, such as missed NHIS coverage or mistargeted subsidies.
+
+---
+# Precision and Recall: Definitions
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- `\(Precision = \frac{TP}{(TP + FP)}\)`: share of predicted positives that are actually positive.
+
+&lt;br&gt;
+--
+
+- `\(Recall = \frac{TP}{(TP + FN)}\)`: share of actual positives correctly identified by the model.
+
+&lt;br&gt;
+--
+
+- High precision means few false alarms; high recall means few missed cases.
+
+&lt;br&gt;
+--
+
+- Trade-offs depend on policy priorities and resource constraints.
+
+
+---
+# F1-Score and Class Imbalance
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- F1-score combines precision and recall: `\(F1 =\frac{2 × Precision × Recall}{ (Precision + Recall)}\)`.
+
+&lt;br&gt;
+--
+
+- Useful when classes are imbalanced and we care about both types of errors.
+
+&lt;br&gt;
+--
+
+- In NHIS enrolment, non-enrolled households may be a smaller but critical class.
+
+&lt;br&gt;
+--
+
+- Model comparison should emphasise F1 or recall for vulnerable groups, not only overall accuracy.
+
+---
+# Probability Thresholds and Decision Rules
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+
+--
+
+- Standard practice classifies as positive when predicted probability exceeds 0.5.
+
+&lt;br&gt;
+--
+
+- In policy applications, different thresholds may be chosen to favour recall or precision.
+
+&lt;br&gt;
+--
+
+- ROC and precision–recall curves show trade-offs across all possible thresholds.
+
+&lt;br&gt;
+--
+
+- Select thresholds reflecting programme capacity, targeting goals and acceptable error balances.
+
+---
+# Summary
+&lt;div style="font-size:30px; text-align: justify;"&gt;
+--
+
+- KNN and Naïve Bayes are intuitive, non-parametric classifiers relying on local patterns and probability estimates.
+&lt;br&gt;
+
+--
+
+- Logistic regression provides a probabilistic framework with interpretable coefficients and hypothesis testing.
+&lt;br&gt;
+
+--
+
+- Choice of model depends on data characteristics, interpretability needs and computational resources.
+&lt;br&gt;
+
+--
+
+- Evaluation metrics beyond accuracy, such as precision, recall and F1-score, are crucial in imbalanced policy contexts.
+&lt;br&gt;
+
+--
+- Understanding these algorithms equips data scientists to tackle classification tasks in diverse real-world scenarios.
+
+---
+# Hands-On Exercises (KNN &amp; WKNN)
+&lt;div style="font-size:20px; text-align: justify;"&gt;
+.pull-left[
+
+``` r
+library(tidyverse)
+library(readxl)
+library(caret)
+library(class)
+set.seed(2025) # For reproducibility
+
+# 2. LOAD &amp; CLEAN DATA ---------------------------------------------------------
+# Load the data
+data_raw &lt;- read_excel("working data/Class Data.xlsx")
+target_var &lt;- "nhis_member"
+predictors &lt;- c("age", "sex", "hhsize", "welfare_quintile", "education", 
+                "sec_emp", "diseases", "distance_health_facility_km")
+data_clean &lt;- data_raw %&gt;%
+  select(all_of(c(target_var, predictors))) %&gt;%
+  drop_na() %&gt;% # Remove rows with missing values (e.g. in Education)
+  mutate(
+    # Convert Target to Factor
+    !!target_var := factor(.data[[target_var]]),
+    
+    # Convert Predictors to Factors
+    sex = factor(sex),
+    welfare_quintile = factor(welfare_quintile),
+    education = factor(education),
+    sec_emp = factor(sec_emp),
+    diseases = factor(diseases)
+  )
+# 3. CONVERT CATEGORIES TO NUMBERS (ONE-HOT ENCODING) --------------------------
+# KNN requires numbers. We convert "Male/Female" to 0/1, etc.
+
+# Create the dummy variables model
+dummy_model &lt;- dummyVars(paste("~", paste(predictors, collapse = "+")), data = data_clean)
+
+# Apply it to create a purely numeric matrix
+predictors_numeric &lt;- predict(dummy_model, newdata = data_clean) %&gt;% as.data.frame()
+
+# Bind the target back
+data_numeric &lt;- bind_cols(data_clean %&gt;% select(all_of(target_var)), predictors_numeric)
+
+# 4. SCALE NUMERIC VARIABLES ---------------------------------------------------
+# We must scale Age, HHSize, and Distance so large numbers don't dominate
+# Identify columns that were originally numeric (not the new dummy 0/1s)
+# But for KNN, it's often safest to scale EVERYTHING or just the continuous ones.
+# Here we scale the continuous ones explicitly.
+
+preproc &lt;- preProcess(data_numeric, method = c("center", "scale"))
+data_scaled &lt;- predict(preproc, data_numeric)
+# 5. SPLIT DATA ----------------------------------------------------------------
+train_index &lt;- createDataPartition(data_scaled[[target_var]], p = 0.7, list = FALSE)
+train_data  &lt;- data_scaled[train_index, ]
+test_data   &lt;- data_scaled[-train_index, ]
+
+# Separate X and Y
+x_train &lt;- train_data %&gt;% select(-all_of(target_var))
+y_train &lt;- train_data[[target_var]]
+x_test  &lt;- test_data %&gt;% select(-all_of(target_var))
+y_test  &lt;- test_data[[target_var]]
+
+# 6. RUN STANDARD KNN LOOP -----------------------------------------------------
+k_values &lt;- c(3, 5, 9, 15, 21)
+results_std &lt;- data.frame()
+
+#RUNNING STANDARD KNN
+for (k in k_values) {
+  
+  # Run KNN (Standard: equal weights)
+  pred &lt;- knn(train = x_train, test = x_test, cl = y_train, k = k)
+  
+  # Evaluate
+  cm &lt;- confusionMatrix(pred, y_test, mode = "everything")
+  
+  # Store Results
+  results_std &lt;- rbind(results_std, data.frame(
+    k = k,
+    Model = "Standard KNN",
+    Accuracy = round(cm$overall["Accuracy"], 3),
+    Sensitivity = round(cm$byClass["Sensitivity"], 3),
+    Specificity = round(cm$byClass["Specificity"], 3),
+    F1_Score = round(cm$byClass["F1"], 3)
+  ))
+}
+print(results_std)
+```
+
+```
+##            k        Model Accuracy Sensitivity Specificity F1_Score
+## Accuracy   3 Standard KNN    0.606       0.753       0.289    0.723
+## Accuracy1  5 Standard KNN    0.643       0.823       0.257    0.759
+## Accuracy2  9 Standard KNN    0.658       0.873       0.197    0.777
+## Accuracy3 15 Standard KNN    0.664       0.913       0.129    0.788
+## Accuracy4 21 Standard KNN    0.667       0.940       0.081    0.794
+```
+]
+
+.pull-right[
+
+``` r
+library(kknn)
+target_var &lt;- "nhis_member"
+predictors &lt;- c("age", "sex", "hhsize", "welfare_quintile", "education", 
+                "sec_emp", "diseases", "distance_health_facility_km")
+
+data_clean &lt;- data_raw %&gt;%
+  select(all_of(c(target_var, predictors))) %&gt;%
+  drop_na() %&gt;%
+  mutate(across(where(is.character), as.factor))
+
+# Convert to Numeric (One-Hot) to satisfy "Numerical Conversion" request
+dummy_model &lt;- dummyVars(paste("~", paste(predictors, collapse = "+")), data = data_clean)
+predictors_numeric &lt;- predict(dummy_model, newdata = data_clean) %&gt;% as.data.frame()
+data_numeric &lt;- bind_cols(data_clean %&gt;% select(all_of(target_var)), predictors_numeric)
+
+# Scale
+preproc &lt;- preProcess(data_numeric, method = c("center", "scale"))
+data_scaled &lt;- predict(preproc, data_numeric)
+
+# Split
+train_index &lt;- createDataPartition(data_scaled[[target_var]], p = 0.7, list = FALSE)
+train_data  &lt;- data_scaled[train_index, ]
+test_data   &lt;- data_scaled[-train_index, ]
+
+# 3. RUN WEIGHTED KNN LOOP -----------------------------------------------------
+k_values &lt;- c(3, 5, 9, 15, 21)
+results_weighted &lt;- data.frame()
+# We define formula for kknn
+f &lt;- as.formula(paste(target_var, "~ ."))
+
+#RUNNING WEIGHTED KNN 
+
+for (k in k_values) {
+  
+  # Run Weighted KNN (kernel = "optimal" provides the weighting)
+  # We use the numeric scaled data we created
+  w_knn &lt;- kknn(formula = f, train = train_data, test = test_data, 
+                k = k, kernel = "optimal", distance = 2)
+  
+  # Get predictions
+  pred &lt;- fitted(w_knn)
+  
+  # Evaluate
+  cm &lt;- confusionMatrix(pred, test_data[[target_var]], mode = "everything")
+  
+  results_weighted &lt;- rbind(results_weighted, data.frame(
+    k = k,
+    Model = "Weighted KNN",
+    Accuracy = round(cm$overall["Accuracy"], 3),
+    Sensitivity = round(cm$byClass["Sensitivity"], 3),
+    Specificity = round(cm$byClass["Specificity"], 3),
+    F1_Score = round(cm$byClass["F1"], 3)
+  ))
+}
+
+# 4. COMPARISON MODULE ---------------------------------------------------------
+# This section assumes you have run Code 1 and have 'results_std' available.
+# If not, we manually recreate the standard results here for the table.
+
+# (Re-simulating Standard KNN results for the table if Code 1 wasn't just run)
+# NOTE: In practice, just run Code 1 before this. 
+# Here we combine the weighted results with the standard results.
+# For demonstration, I will bind the 'results_weighted' with the 'results_std'
+# derived from the same logic.
+
+# Combine
+# Note: Ensure 'results_std' from Code 1 exists in your environment.
+if(exists("results_std")) {
+  final_comparison &lt;- rbind(results_std, results_weighted)
+} else {
+  final_comparison &lt;- results_weighted # Fallback if Code 1 wasn't run
+  print("Warning: Run Code 1 first to see the Standard KNN rows.")
+}
+
+# 5. VISUALIZATION -------------------------------------------------------------
+# Compares F1 Score (Balance of Recall/Precision) across k
+plot&lt;-ggplot(final_comparison, aes(x = k, y = F1_Score, color = Model, group = Model)) +
+  geom_line(size = 1.2) +
+  geom_point(size = 3) +
+  labs(title = "Standard vs Weighted KNN: F1 Score Comparison",
+       subtitle = "Higher F1 indicates better balance between Sensitivity and Specificity",
+       y = "F1 Score") +
+  theme_minimal()
+```
+]
+
+---
+# Visualizing KNN Results
+&lt;div style="font-size:20px; text-align: justify;"&gt;
+.pull-left[
+
+```
+##             k        Model Accuracy Sensitivity Specificity F1_Score
+## Accuracy    3 Standard KNN    0.606       0.753       0.289    0.723
+## Accuracy1   5 Standard KNN    0.643       0.823       0.257    0.759
+## Accuracy2   9 Standard KNN    0.658       0.873       0.197    0.777
+## Accuracy3  15 Standard KNN    0.664       0.913       0.129    0.788
+## Accuracy4  21 Standard KNN    0.667       0.940       0.081    0.794
+## Accuracy5   3 Weighted KNN    0.561       0.682       0.302    0.680
+## Accuracy11  5 Weighted KNN    0.595       0.754       0.252    0.717
+## Accuracy21  9 Weighted KNN    0.614       0.802       0.210    0.739
+## Accuracy31 15 Weighted KNN    0.645       0.858       0.186    0.767
+## Accuracy41 21 Weighted KNN    0.656       0.897       0.139    0.781
+```
+]
+
+.pull-right[
+![](Week-5_files/figure-html/unnamed-chunk-4-1.png)&lt;!-- --&gt;
+
+]
+
+---
+# Hands-On Exercises (KNN-Dashboard)
+
+``` r
+# ==============================================================================
+# CODE 3: PREDICTION DASHBOARD (WEIGHTED KNN)
+# ==============================================================================
+
+if(!require(shiny)) install.packages("shiny")
+if(!require(kknn))  install.packages("kknn")
+if(!require(tidyverse)) install.packages("tidyverse")
+if(!require(readxl)) install.packages("readxl")
+
+library(shiny)
+library(kknn)
+library(tidyverse)
+library(readxl)
+
+# 1. TRAIN THE MODEL (Run once when app starts) --------------------------------
+# Load data
+data_raw &lt;- read_excel("Class Data.xlsx") 
+# Cleaning
+data_model &lt;- data_raw %&gt;%
+  select(nhis_member, age, sex, hhsize, welfare_quintile, education, 
+         sec_emp, diseases, distance_health_facility_km) %&gt;%
+  drop_na() %&gt;%
+  mutate(across(where(is.character), as.factor))
+
+# Train a "Master" Weighted KNN model (k=9 is usually a good balance)
+# We use the full dataset for the dashboard model to maximize accuracy
+final_model &lt;- kknn(nhis_member ~ ., train = data_model, test = data_model, 
+                    k = 9, kernel = "optimal")
+
+# Extract Training Data (needed for kknn prediction on new inputs)
+train_set &lt;- data_model
+
+# 2. DEFINING THE DASHBOARD UI -------------------------------------------------
+ui &lt;- fluidPage(
+  titlePanel("NHIS Enrollment Prediction System (Weighted KNN)"),
+  
+  sidebarLayout(
+    sidebarPanel(
+      h4("Profile of New Individual"),
+      numericInput("age", "Age:", value = 30, min = 18, max = 100),
+      selectInput("sex", "Sex:", choices = unique(data_model$sex)),
+      numericInput("hhsize", "Household Size:", value = 3, min = 1),
+      selectInput("welfare", "Welfare Quintile:", choices = unique(data_model$welfare_quintile)),
+      selectInput("edu", "Education Level:", choices = unique(data_model$education)),
+      selectInput("emp", "Employment Sector:", choices = unique(data_model$sec_emp)),
+      selectInput("dis", "Chronic Disease Status:", choices = unique(data_model$diseases)),
+      numericInput("dist", "Distance to Health Facility (km):", value = 5),
+      
+      actionButton("predict_btn", "Predict Enrollment Status", class = "btn-primary")
+    ),
+    
+    mainPanel(
+      h3("Prediction Result"),
+      verbatimTextOutput("pred_text"),
+      
+      h4("Prediction Probability"),
+      plotOutput("prob_plot", height = "200px"),
+      
+      helpText("Note: This prediction uses a Weighted KNN model (k=9) trained on historical class data.")
+    )
+  )
+)
+
+# 3. DEFINING THE SERVER LOGIC -------------------------------------------------
+server &lt;- function(input, output) {
+  
+  observeEvent(input$predict_btn, {
+    
+    # 1. Create a dataframe from inputs
+    new_person &lt;- data.frame(
+      age = input$age,
+      sex = factor(input$sex, levels = levels(train_set$sex)),
+      hhsize = input$hhsize,
+      welfare_quintile = factor(input$welfare, levels = levels(train_set$welfare_quintile)),
+      education = factor(input$edu, levels = levels(train_set$education)),
+      sec_emp = factor(input$emp, levels = levels(train_set$sec_emp)),
+      diseases = factor(input$dis, levels = levels(train_set$diseases)),
+      distance_health_facility_km = input$dist,
+      nhis_member = NA # Placeholder
+    )
+    
+    # 2. Run Prediction using kknn
+    # Note: kknn requires the training data to calculate distance to the new point
+    pred_kknn &lt;- kknn(nhis_member ~ ., train = train_set, test = new_person, 
+                      k = 9, kernel = "optimal")
+    
+    outcome &lt;- fitted(pred_kknn)
+    probs &lt;- pred_kknn$prob[1,] # Get probabilities for Enrolled vs Not_enrolled
+    
+    # 3. Output Text
+    output$pred_text &lt;- renderText({
+      paste("Predicted Status:", outcome, 
+            "\nConfidence:", round(max(probs)*100, 1), "%")
+    })
+    
+    # 4. Output Bar Chart
+    output$prob_plot &lt;- renderPlot({
+      barplot(probs, main = "Probability of Enrollment", 
+              col = c("green", "red"), ylim = c(0, 1))
+    })
+  })
+}
+
+# 4. RUN THE APP ---------------------------------------------------------------
+shinyApp(ui = ui, server = server)
+```
+
+---
+# Hands-On Exercises (Naïve Bayes)
+
+.pull-left[
+
+``` r
+library(e1071)
+target_var &lt;- "nhis_member"
+predictors &lt;- c("age", "sex", "hhsize", "welfare_quintile", "education", 
+                "sec_emp", "diseases", "distance_health_facility_km")
+
+# TEACHING MOMENT: Notice how much simpler the cleaning is compared to KNN.
+# We do NOT need to "One-Hot Encode" (create dummies) or Scale the data.
+# We just ensure categorical variables are Factors.
+
+data_clean &lt;- data_raw %&gt;%
+  select(all_of(c(target_var, predictors))) %&gt;%
+  drop_na() %&gt;%
+  mutate(
+    !!target_var := factor(.data[[target_var]]),
+    sex = factor(sex),
+    welfare_quintile = factor(welfare_quintile),
+    education = factor(education),
+    sec_emp = factor(sec_emp),
+    diseases = factor(diseases)
+  )
+
+# 3. SPLIT DATA ----------------------------------------------------------------
+train_index &lt;- createDataPartition(data_clean[[target_var]], p = 0.7, list = FALSE)
+train_data  &lt;- data_clean[train_index, ]
+test_data   &lt;- data_clean[-train_index, ]
+
+# 4. TRAIN THE MODEL -----------------------------------------------------------
+#print("--- Training Naive Bayes Model ---")
+
+# The format is simply: Target ~ Predictor1 + Predictor2 ... (or . for all)
+nb_model &lt;- naiveBayes(nhis_member ~ ., data = train_data)
+
+# 5. INSPECT THE MODEL (TEACHING MOMENT) ---------------------------------------
+# The output of a Bayes model is NOT a prediction yet. 
+# It is a table of probabilities. Let's look at them.
+
+#print("--- Model Probabilities (Interpretation) ---")
+#print(nb_model)
+
+# INTERPRETATION FOR STUDENTS:
+# Look at the "A-priori probabilities":
+#   This is the baseline guess. (e.g., 65% Enrolled vs 35% Not_Enrolled)
+# Look at the "Conditional probabilities":
+#   Example: Under 'sex', if Y = Enrolled, what is the probability of being Male?
+#   If P(Male | Enrolled) &lt; P(Male | Not_Enrolled), it suggests Males are 
+#   less likely to insure themselves than Females.
+
+# 6. MAKE PREDICTIONS ----------------------------------------------------------
+pred_class &lt;- predict(nb_model, newdata = test_data)
+cm &lt;- confusionMatrix(pred_class, test_data[[target_var]], mode = "everything")
+# 8. EXTRACT KEY METRICS FOR SLIDES --------------------------------------------
+results_bayes &lt;- data.frame(
+  Model = "Naive Bayes",
+  Accuracy = round(cm$overall["Accuracy"], 3),
+  Sensitivity = round(cm$byClass["Sensitivity"], 3), # Finding the Majority
+  Specificity = round(cm$byClass["Specificity"], 3), # Finding the Minority
+  F1_Score = round(cm$byClass["F1"], 3)
+)
+```
+
+]
+.pull-right[
+
+```
+## 
+## Naive Bayes Classifier for Discrete Predictors
+## 
+## Call:
+## naiveBayes.default(x = X, y = Y, laplace = laplace)
+## 
+## A-priori probabilities:
+## Y
+##     Enrolled Not_enrolled 
+##    0.6822563    0.3177437 
+## 
+## Conditional probabilities:
+##               age
+## Y                  [,1]     [,2]
+##   Enrolled     45.36682 11.54322
+##   Not_enrolled 44.38090 12.35034
+## 
+##               sex
+## Y                 Female      Male
+##   Enrolled     0.3050759 0.6949241
+##   Not_enrolled 0.2887640 0.7112360
+## 
+##               hhsize
+## Y                  [,1]     [,2]
+##   Enrolled     3.982732 1.779821
+##   Not_enrolled 4.025843 1.746733
+## 
+##               welfare_quintile
+## Y              Middle Class      Poor   Poorest      Rich   Richest
+##   Enrolled        0.1998953 0.1978022 0.1925693 0.1998953 0.2098378
+##   Not_enrolled    0.2067416 0.2123596 0.2112360 0.1943820 0.1752809
+## 
+##               education
+## Y                     JHS       None    Primary        SHS   Tertiary
+##   Enrolled     0.25170068 0.16797488 0.23233909 0.21664050 0.13134485
+##   Not_enrolled 0.23483146 0.24831461 0.28539326 0.15393258 0.07752809
+## 
+##               sec_emp
+## Y              Agriculture (self-employed) Informal non-farm Not working
+##   Enrolled                       0.2904239         0.2140241   0.1072737
+##   Not_enrolled                   0.3168539         0.1921348   0.0988764
+##               sec_emp
+## Y              Private formal Public sector
+##   Enrolled          0.2616431     0.1266353
+##   Not_enrolled      0.2471910     0.1449438
+## 
+##               diseases
+## Y              Chronic Disease No Chronic Disease
+##   Enrolled           0.1611722          0.8388278
+##   Not_enrolled       0.1168539          0.8831461
+## 
+##               distance_health_facility_km
+## Y                  [,1]     [,2]
+##   Enrolled     3.358969 2.770183
+##   Not_enrolled 3.478124 2.992719
+```
+]
+
+
+---
+# Hands-On Exercises (Naïve Bayes)
+
+.pull-left[
+
+```
+## Confusion Matrix and Statistics
+## 
+##               Reference
+## Prediction     Enrolled Not_enrolled
+##   Enrolled          797          364
+##   Not_enrolled       21           17
+##                                           
+##                Accuracy : 0.6789          
+##                  95% CI : (0.6516, 0.7053)
+##     No Information Rate : 0.6822          
+##     P-Value [Acc &gt; NIR] : 0.6112          
+##                                           
+##                   Kappa : 0.0249          
+##                                           
+##  Mcnemar's Test P-Value : &lt;2e-16          
+##                                           
+##             Sensitivity : 0.97433         
+##             Specificity : 0.04462         
+##          Pos Pred Value : 0.68648         
+##          Neg Pred Value : 0.44737         
+##               Precision : 0.68648         
+##                  Recall : 0.97433         
+##                      F1 : 0.80546         
+##              Prevalence : 0.68224         
+##          Detection Rate : 0.66472         
+##    Detection Prevalence : 0.96831         
+##       Balanced Accuracy : 0.50947         
+##                                           
+##        'Positive' Class : Enrolled        
+## 
+```
+]
+
+.pull-right[
+
+```
+##                Model Accuracy Sensitivity Specificity F1_Score
+## Accuracy Naive Bayes    0.679       0.974       0.045    0.805
+```
+]
+
+---
+# Hands-On Exercises (Logistic Regression)
+.pull-left[
+
+``` r
+library(pROC)
+target_var &lt;- "nhis_member"
+predictors &lt;- c("age", "sex", "hhsize", "welfare_quintile", "education", 
+                "sec_emp", "diseases", "distance_health_facility_km")
+
+# Clean Data
+# Note: Logistic Regression handles Factors automatically (creates dummy vars internally)
+data_clean &lt;- data_raw %&gt;%
+  select(all_of(c(target_var, predictors))) %&gt;%
+  drop_na() %&gt;%  # Important: Logistic Regression fails with missing values
+  mutate(
+    # Convert Target to Factor (Reference level matters!)
+    # We ensure "Not_enrolled" is the reference (0) and "Enrolled" is the event (1)
+    # usually R picks alphabetically. "Enrolled" comes before "Not_enrolled".
+    # If we want to predict "Enrolled", it works fine, but let's be explicit.
+    !!target_var := factor(.data[[target_var]], levels = c("Not_enrolled", "Enrolled")),
+    
+    # Convert Predictors
+    sex = factor(sex),
+    welfare_quintile = factor(welfare_quintile), # Order matters here if ordinal
+    education = factor(education),
+    sec_emp = factor(sec_emp),
+    diseases = factor(diseases)
+  )
+
+# 3. SPLIT DATA ----------------------------------------------------------------
+train_index &lt;- createDataPartition(data_clean[[target_var]], p = 0.7, list = FALSE)
+train_data  &lt;- data_clean[train_index, ]
+test_data   &lt;- data_clean[-train_index, ]
+
+# 4. TRAIN THE MODEL (GLM) -----------------------------------------------------
+#print("--- Training Logistic Regression Model ---")
+
+# glm() stands for Generalized Linear Model. 
+# family = binomial(link = "logit") tells R to do Logistic Regression.
+logit_model &lt;- glm(nhis_member ~ ., 
+                   data = train_data, 
+                   family = binomial(link = "logit"))
+
+# 5. MODEL INTERPRETATION (COEFFICIENTS &amp; ODDS RATIOS) -------------------------
+
+# A. The Summary (Raw Coefficients / Log-Odds)
+# This shows p-values (significance). If Pr(&gt;|z|) &lt; 0.05, the variable is significant.
+#print("--- Model Summary (Check Significance *) ---")
+#summary(logit_model)
+
+# B. The Odds Ratios (The "Explainable" Output)
+# Raw coefficients are hard to interpret. We exponentiate them to get Odds Ratios.
+# OR &gt; 1: Positive relationship (Likelihood increases)
+# OR &lt; 1: Negative relationship (Likelihood decreases)
+odds_ratios &lt;- exp(coef(logit_model))
+conf_intervals &lt;- exp(confint(logit_model)) # 95% CI
+
+# Combine into a clean table for presentation
+results_table &lt;- cbind(Odds_Ratio = odds_ratios, conf_intervals)
+#print("--- Determinants of Enrollment (Odds Ratios) ---")
+#print(round(results_table, 3))
+
+# 6. MAKE PREDICTIONS ----------------------------------------------------------
+# type = "response" gives us probabilities (0 to 1)
+pred_prob &lt;- predict(logit_model, newdata = test_data, type = "response")
+
+# We convert probabilities to classes using a 0.5 cutoff
+pred_class &lt;- ifelse(pred_prob &gt; 0.5, "Enrolled", "Not_enrolled")
+pred_class &lt;- factor(pred_class, levels = levels(test_data[[target_var]]))
+
+# 7. EVALUATE PERFORMANCE ------------------------------------------------------
+#print("--- Confusion Matrix ---")
+cm &lt;- confusionMatrix(pred_class, test_data[[target_var]], mode = "everything")
+#print(cm)
+
+# 8. ROC CURVE &amp; AUC (Area Under Curve) ----------------------------------------
+# AUC is a single number (0.5 to 1.0) telling us how good the model is at separating classes.
+# 0.5 = Random guessing, 1.0 = Perfect model.
+roc_obj &lt;- roc(test_data[[target_var]], pred_prob)
+
+#print(paste("AUC Score:", round(auc(roc_obj), 3)))
+
+# Plot the ROC Curve
+#plot(roc_obj, main = "ROC Curve for NHIS Enrollment", col = "blue", lwd = 2)
+```
+]
+
+.pull-right[
+
+```
+## 
+## Call:
+## glm(formula = nhis_member ~ ., family = binomial(link = "logit"), 
+##     data = train_data)
+## 
+## Coefficients:
+##                              Estimate Std. Error z value Pr(&gt;|z|)    
+## (Intercept)                  1.146364   0.267580   4.284 1.83e-05 ***
+## age                          0.003160   0.003491   0.905 0.365486    
+## sexMale                     -0.137133   0.091473  -1.499 0.133830    
+## hhsize                      -0.012818   0.023646  -0.542 0.587760    
+## welfare_quintilePoor         0.066980   0.130345   0.514 0.607342    
+## welfare_quintilePoorest      0.231610   0.133730   1.732 0.083287 .  
+## welfare_quintileRich         0.045209   0.133186   0.339 0.734275    
+## welfare_quintileRichest     -0.035944   0.134772  -0.267 0.789700    
+## educationNone               -0.738147   0.125434  -5.885 3.99e-09 ***
+## educationPrimary            -0.441259   0.117851  -3.744 0.000181 ***
+## educationSHS                 0.253243   0.132795   1.907 0.056518 .  
+## educationTertiary            0.458064   0.158628   2.888 0.003881 ** 
+## sec_empInformal non-farm     0.076997   0.117628   0.655 0.512740    
+## sec_empNot working           0.132488   0.152556   0.868 0.385146    
+## sec_empPrivate formal        0.064621   0.110991   0.582 0.560418    
+## sec_empPublic sector         0.047291   0.139865   0.338 0.735276    
+## diseasesNo Chronic Disease  -0.266570   0.121303  -2.198 0.027981 *  
+## distance_health_facility_km -0.026762   0.014691  -1.822 0.068495 .  
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## (Dispersion parameter for binomial family taken to be 1)
+## 
+##     Null deviance: 3502.1  on 2800  degrees of freedom
+## Residual deviance: 3398.8  on 2783  degrees of freedom
+## AIC: 3434.8
+## 
+## Number of Fisher Scoring iterations: 4
+```
+]
+
+---
+# Hands-On Exercises (Logistic Regression)
+.pull-left[
+
+```
+##                             Odds_Ratio 2.5 % 97.5 %
+## (Intercept)                      3.147 1.866  5.329
+## age                              1.003 0.996  1.010
+## sexMale                          0.872 0.728  1.042
+## hhsize                           0.987 0.943  1.034
+## welfare_quintilePoor             1.069 0.828  1.381
+## welfare_quintilePoorest          1.261 0.970  1.639
+## welfare_quintileRich             1.046 0.806  1.359
+## welfare_quintileRichest          0.965 0.741  1.256
+## educationNone                    0.478 0.373  0.611
+## educationPrimary                 0.643 0.510  0.810
+## educationSHS                     1.288 0.994  1.673
+## educationTertiary                1.581 1.163  2.167
+## sec_empInformal non-farm         1.080 0.858  1.361
+## sec_empNot working               1.142 0.849  1.545
+## sec_empPrivate formal            1.067 0.858  1.326
+## sec_empPublic sector             1.048 0.798  1.382
+## diseasesNo Chronic Disease       0.766 0.602  0.969
+## distance_health_facility_km      0.974 0.946  1.002
+```
+]
+.pull-right[
+
+```
+## Confusion Matrix and Statistics
+## 
+##               Reference
+## Prediction     Not_enrolled Enrolled
+##   Not_enrolled           10        7
+##   Enrolled              371      811
+##                                          
+##                Accuracy : 0.6847         
+##                  95% CI : (0.6576, 0.711)
+##     No Information Rate : 0.6822         
+##     P-Value [Acc &gt; NIR] : 0.4398         
+##                                          
+##                   Kappa : 0.0238         
+##                                          
+##  Mcnemar's Test P-Value : &lt;2e-16         
+##                                          
+##             Sensitivity : 0.02625        
+##             Specificity : 0.99144        
+##          Pos Pred Value : 0.58824        
+##          Neg Pred Value : 0.68613        
+##               Precision : 0.58824        
+##                  Recall : 0.02625        
+##                      F1 : 0.05025        
+##              Prevalence : 0.31776        
+##          Detection Rate : 0.00834        
+##    Detection Prevalence : 0.01418        
+##       Balanced Accuracy : 0.50884        
+##                                          
+##        'Positive' Class : Not_enrolled   
+## 
+```
+]
+---
+# Hands-On Exercises (Logistic Regression)
+![](Week-5_files/figure-html/unnamed-chunk-14-1.png)&lt;!-- --&gt;
+
+
+
+
+
+
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script>var slideshow = remark.create({
+  "highlightStyle": "solarized-light",
+  "highlightLanguage": ["r", "css", "yaml"],
+  "highlightLines": true,
+  "countIncrementalSlides": false,
+  "ratio": "16:9",
+  "slideNumberFormat": "<div class=\"slide-number\" style=\"position: absolute; bottom: 1em; right: 2em; font-size: 0.9em; color: #999;\">\n  %current% / %total%\n</div>"
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>
